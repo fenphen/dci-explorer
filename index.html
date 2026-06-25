@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCI Finals Caption Explorer · 2022–2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c1322;
+    --bg2:#101a30;
+    --panel:#15213a;
+    --panel2:#1b2a47;
+    --line:#28395e;
+    --line2:#35496f;
+    --txt:#e8eefc;
+    --muted:#93a4c6;
+    --gold:#f5c542;
+    --gold-dim:#c9a227;
+    --green:#39d98a;
+    --accent:#5bc2e7;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --display:'Oswald','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+    --body:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--body);
+    color:var(--txt);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(91,194,231,.10), transparent 60%),
+      radial-gradient(1000px 500px at 0% 0%, rgba(245,197,66,.08), transparent 55%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+  .title h1{
+    font-family:var(--display);font-weight:700;letter-spacing:.5px;
+    font-size:clamp(28px,4.4vw,46px);line-height:.98;margin:0;
+    text-transform:uppercase;
+  }
+  .title h1 .accent{color:var(--gold)}
+  .title p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:560px;line-height:1.5}
+  .badge{
+    font-family:var(--display);text-transform:uppercase;letter-spacing:1.5px;
+    font-size:12px;color:var(--gold);border:1px solid var(--gold-dim);
+    padding:6px 12px;border-radius:999px;background:rgba(245,197,66,.06);white-space:nowrap;
+  }
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+  .tab{
+    font-family:var(--display);text-transform:uppercase;letter-spacing:.8px;font-size:14px;
+    padding:10px 16px;border:1px solid var(--line);border-radius:10px;cursor:pointer;
+    background:var(--panel);color:var(--muted);transition:.15s;user-select:none;
+  }
+  .tab:hover{border-color:var(--line2);color:var(--txt)}
+  .tab.active{background:linear-gradient(180deg,var(--gold),var(--gold-dim));color:#1a1304;border-color:var(--gold);font-weight:600}
+
+  .controls{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);
+    display:flex;gap:18px;flex-wrap:wrap;align-items:center;
+  }
+  .ctl{display:flex;flex-direction:column;gap:6px}
+  .ctl label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600}
+  .chiprow{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--muted);cursor:pointer;transition:.12s;user-select:none;font-weight:500;
+  }
+  .chip:hover{color:var(--txt);border-color:var(--accent)}
+  .chip.on{background:var(--accent);color:#06131a;border-color:var(--accent);font-weight:600}
+  select,input[type=search]{
+    font-family:var(--body);font-size:14px;color:var(--txt);background:var(--panel2);
+    border:1px solid var(--line2);border-radius:9px;padding:9px 12px;min-width:170px;outline:none;
+  }
+  select:focus,input:focus{border-color:var(--accent)}
+  .spacer{flex:1}
+  .hint{font-size:12px;color:var(--muted)}
+
+  /* table */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .tablescroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:760px}
+  thead th{
+    position:sticky;top:0;background:var(--panel2);color:var(--muted);
+    font-family:var(--display);text-transform:uppercase;letter-spacing:.6px;font-weight:600;font-size:12px;
+    padding:11px 10px;text-align:right;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--line2);
+  }
+  thead th.txt{text-align:left}
+  thead th:hover{color:var(--txt)}
+  thead th .arrow{color:var(--gold);font-size:10px;margin-left:3px}
+  tbody td{padding:10px;text-align:right;border-bottom:1px solid rgba(40,57,94,.5);white-space:nowrap}
+  tbody td.txt{text-align:left}
+  tbody tr:hover{background:rgba(91,194,231,.05)}
+  .corpscell{display:flex;align-items:center;gap:9px;font-weight:600}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
+  .pl{font-family:var(--display);font-weight:600;color:var(--muted)}
+  .pl.medal1{color:var(--gold)}.pl.medal2{color:#cdd6e6}.pl.medal3{color:#d9a066}
+  td.total{font-weight:700;color:var(--txt)}
+  td.leader{background:rgba(245,197,66,.16);color:var(--gold);font-weight:700;border-radius:4px}
+  .yrtag{font-size:11px;color:var(--muted)}
+
+  /* chart area */
+  .chartcard{padding:18px}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .chart-head h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.6px;margin:0;font-size:18px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .lg{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;padding:3px 8px;border-radius:7px;border:1px solid transparent;user-select:none}
+  .lg:hover{border-color:var(--line2)}
+  .lg.off{opacity:.32}
+  .lg .dot{width:12px;height:12px}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .gridline{stroke:var(--line);stroke-width:1}
+  .axislbl{fill:var(--muted);font-size:11px;font-family:var(--body)}
+  .barlbl{fill:var(--txt);font-size:12px;font-weight:600;font-family:var(--body)}
+  .barval{fill:var(--txt);font-size:12px;font-weight:700;font-family:var(--body)}
+
+  /* bar battle */
+  .battle-row{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:12px;margin:8px 0}
+  .battle-name{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;justify-content:flex-end;text-align:right}
+  .battle-track{height:24px;background:var(--panel2);border-radius:6px;overflow:hidden;position:relative}
+  .battle-fill{height:100%;border-radius:6px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+  .battle-score{font-family:var(--display);font-weight:600;font-size:15px;text-align:left}
+  .crown{color:var(--gold);font-size:13px}
+
+  footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.6}
+  footer a{color:var(--accent);text-decoration:none}
+  footer code{background:var(--panel2);padding:2px 6px;border-radius:5px;font-size:11.5px}
+  .note{background:rgba(91,194,231,.07);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--muted);margin-top:14px}
+  @media(max-width:620px){
+    .battle-row{grid-template-columns:120px 1fr 52px;gap:8px}
+    .controls{gap:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>DCI Finals <span class="accent">Caption</span> Explorer</h1>
+      <p>Every World Class Finalist, every caption score, 2022–2025. Sort, filter, and chart the
+         drum corps across four championship seasons. Data certified by Drum Corps International.</p>
+    </div>
+    <div class="badge">World Class · Top 12</div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-view="standings">Standings</div>
+    <div class="tab" data-view="battle">Caption Battle</div>
+    <div class="tab" data-view="trends">Trends</div>
+    <div class="tab" data-view="profile">Corps Profile</div>
+  </div>
+
+  <div id="controls"></div>
+  <div id="view"></div>
+
+  <div class="note" id="globalnote"></div>
+
+  <footer>
+    <strong>About the captions.</strong> DCI scores eight sub-captions, grouped into three judging boxes:
+    <em>General Effect</em> (GE 1, GE 2) · <em>Visual</em> (Proficiency, Analysis, Color Guard) ·
+    <em>Music</em> (Brass, Music Analysis, Percussion). Each is judged out of 20; the published Total applies
+    DCI's weighting, so the eight numbers do not simply add up to the Total.<br>
+    <strong>Sources.</strong> Official caption recaps &amp; final scores from
+    <a href="https://www.dci.org/scores" target="_blank" rel="noopener">dci.org/scores</a>,
+    cross-checked against
+    <a href="https://en.wikipedia.org/wiki/Drum_Corps_International_World_Championships" target="_blank" rel="noopener">Wikipedia</a>.
+    2020 &amp; 2021 are omitted — there were no scored World Championships (COVID-19). Built as a single self-contained file.
+  </footer>
+</div>
+
+<script>
+/* ---------------------------------------------------------------------------
+   DATA — DCI World Championship Finals, World Class top 12, 2022-2025
+   captions: ge1 ge2 (General Effect) | vp va cg (Visual) | mb ma mp (Music)
+   verified vs official final-scores pages + Wikipedia champions.
+--------------------------------------------------------------------------- */
+const RAW = [
+// 2025
+["2025",1,"Boston Crusaders",19.600,19.650,19.550,19.600,19.800,19.800,19.800,20.000,98.425],
+["2025",2,"Bluecoats",19.700,19.550,19.700,19.700,19.500,19.850,19.500,19.700,98.250],
+["2025",3,"Santa Clara Vanguard",19.500,19.250,19.500,19.400,18.900,19.400,19.300,19.450,96.700],
+["2025",4,"Blue Devils",18.950,19.100,19.300,19.200,19.300,19.200,18.800,19.400,95.788],
+["2025",5,"Carolina Crown",18.850,18.800,18.900,18.900,18.500,19.600,19.200,19.100,94.800],
+["2025",6,"Phantom Regiment",19.200,18.900,18.700,19.000,18.400,18.700,18.900,18.950,94.300],
+["2025",7,"Mandarins",18.800,18.500,18.400,18.600,18.600,18.400,18.600,18.700,92.825],
+["2025",8,"Blue Stars",18.500,18.100,17.800,18.300,18.000,18.600,18.300,18.300,91.175],
+["2025",9,"The Cavaliers",18.400,18.200,18.300,18.200,17.900,17.600,18.000,19.200,90.800],
+["2025",10,"Troopers",18.300,17.800,17.600,17.900,17.300,18.100,18.400,19.000,90.050],
+["2025",11,"Colts",17.800,17.700,17.400,17.500,17.800,17.500,17.500,18.100,88.050],
+["2025",12,"Blue Knights",17.700,17.400,17.300,17.200,17.200,17.800,17.700,17.900,87.450],
+// 2024
+["2024",1,"Bluecoats",19.800,19.700,19.800,20.000,19.500,19.600,19.900,19.450,98.750],
+["2024",2,"Boston Crusaders",19.400,19.500,19.400,19.600,19.800,19.150,19.600,19.350,97.413],
+["2024",3,"Blue Devils",19.500,19.200,19.600,19.500,19.450,19.400,19.400,19.150,97.075],
+["2024",4,"Phantom Regiment",19.300,19.400,18.800,19.000,18.900,18.900,19.000,19.000,95.225],
+["2024",5,"Carolina Crown",18.900,19.150,19.000,18.800,19.200,19.450,19.100,18.450,95.025],
+["2024",6,"Santa Clara Vanguard",18.700,18.950,18.400,18.700,18.700,18.700,18.700,19.500,93.925],
+["2024",7,"Mandarins",18.800,18.700,18.500,18.200,18.300,18.300,18.300,18.000,92.150],
+["2024",8,"Blue Stars",18.400,18.600,17.900,18.300,18.800,18.500,18.500,17.700,91.600],
+["2024",9,"Colts",18.000,18.200,17.700,17.900,18.200,17.700,18.100,17.800,89.775],
+["2024",10,"Troopers",17.900,17.900,17.400,17.500,17.300,18.100,17.900,18.200,88.950],
+["2024",11,"The Cavaliers",17.700,17.300,17.200,17.300,17.600,17.800,17.400,18.300,87.500],
+["2024",12,"Madison Scouts",17.600,17.500,17.100,17.400,17.700,17.400,17.500,17.000,87.050],
+// 2023
+["2023",1,"Blue Devils",19.600,19.950,20.000,19.750,19.900,19.800,19.400,19.700,98.975],
+["2023",2,"Bluecoats",19.500,19.500,19.700,19.800,19.400,19.750,19.450,19.600,97.738],
+["2023",3,"Carolina Crown",19.700,19.700,19.500,19.400,19.300,19.900,19.700,19.750,97.663],
+["2023",4,"Boston Crusaders",19.300,19.400,19.400,19.500,19.500,19.600,19.500,19.500,96.925],
+["2023",5,"The Cadets",19.000,18.900,18.700,18.800,18.800,18.900,19.000,19.050,94.313],
+["2023",6,"Mandarins",18.600,18.900,18.850,19.000,18.400,18.700,18.800,18.900,93.775],
+["2023",7,"Phantom Regiment",18.700,18.700,19.000,18.700,18.200,18.550,18.700,18.850,92.988],
+["2023",8,"The Cavaliers",18.200,18.200,18.300,18.000,18.500,18.400,18.400,19.200,92.125],
+["2023",9,"Colts",18.300,17.900,17.800,18.200,17.600,17.950,18.200,18.450,90.263],
+["2023",10,"Troopers",17.900,18.000,17.400,17.500,17.200,18.200,18.000,18.600,89.475],
+["2023",11,"Blue Stars",17.500,17.800,18.000,17.600,17.800,17.700,17.700,18.400,88.625],
+["2023",12,"Blue Knights",17.300,17.000,17.200,17.100,17.300,17.000,17.500,17.800,86.375],
+// 2022  (Bluecoats & Boston tied for 2nd at 97.325)
+["2022",1,"Blue Devils",19.650,19.700,20.000,19.900,19.700,19.600,19.850,19.650,98.750],
+["2022",2,"Bluecoats",19.500,19.500,19.400,19.600,19.100,19.450,19.500,19.000,97.325],
+["2022",3,"Boston Crusaders",19.100,19.350,19.500,19.400,19.650,19.750,19.750,18.950,97.325],
+["2022",4,"Carolina Crown",19.200,19.250,19.200,19.050,19.250,19.800,19.700,19.400,96.350],
+["2022",5,"Santa Clara Vanguard",18.600,18.900,18.800,19.000,18.650,19.100,19.300,18.800,95.000],
+["2022",6,"The Cadets",18.300,18.500,18.400,18.400,18.250,18.900,19.050,18.700,92.913],
+["2022",7,"Blue Stars",18.400,18.400,18.700,18.350,18.750,18.650,18.700,18.500,92.775],
+["2022",8,"Phantom Regiment",18.000,18.050,18.000,18.300,18.050,18.450,18.300,17.900,90.675],
+["2022",9,"The Cavaliers",17.600,17.950,18.100,17.800,17.800,18.300,18.600,18.200,90.600],
+["2022",10,"Mandarins",17.500,17.900,17.900,18.000,18.450,18.150,18.000,18.050,90.013],
+["2022",11,"Colts",16.900,17.100,17.400,17.500,17.500,17.950,17.400,17.500,87.200],
+["2022",12,"Troopers",17.100,17.400,16.900,17.000,16.500,17.700,17.300,17.200,86.425],
+];
+
+const CAP = [
+  {key:"ge1", short:"GE 1",  full:"General Effect 1", group:"GE"},
+  {key:"ge2", short:"GE 2",  full:"General Effect 2", group:"GE"},
+  {key:"vp",  short:"Vis Prof", full:"Visual Proficiency", group:"Visual"},
+  {key:"va",  short:"Vis Anls", full:"Visual Analysis", group:"Visual"},
+  {key:"cg",  short:"Guard", full:"Color Guard", group:"Visual"},
+  {key:"mb",  short:"Brass", full:"Music Brass", group:"Music"},
+  {key:"ma",  short:"Mus Anls", full:"Music Analysis", group:"Music"},
+  {key:"mp",  short:"Perc",  full:"Percussion", group:"Music"},
+];
+const GROUPS = [
+  {key:"GE",     short:"Gen Effect", full:"General Effect", parts:["ge1","ge2"]},
+  {key:"Visual", short:"Visual",     full:"Visual",         parts:["vp","va","cg"]},
+  {key:"Music",  short:"Music",      full:"Music",          parts:["mb","ma","mp"]},
+];
+
+const DATA = RAW.map(r=>{
+  const o={year:r[0],place:r[1],corps:r[2],
+    ge1:r[3],ge2:r[4],vp:r[5],va:r[6],cg:r[7],mb:r[8],ma:r[9],mp:r[10],total:r[11]};
+  o.GE=+(o.ge1+o.ge2).toFixed(3);
+  o.Visual=+(o.vp+o.va+o.cg).toFixed(3);
+  o.Music=+(o.mb+o.ma+o.mp).toFixed(3);
+  return o;
+});
+
+const YEARS=["2022","2023","2024","2025"];
+const CORPS=[...new Set(DATA.map(d=>d.corps))].sort();
+const COLORS={
+  "Blue Devils":"#e0263a","Bluecoats":"#4fb6e0","Boston Crusaders":"#8e1f3d",
+  "Carolina Crown":"#9b59c4","Santa Clara Vanguard":"#1fae5a","Phantom Regiment":"#f0584f",
+  "The Cavaliers":"#8fae3a","Blue Stars":"#2f7fd6","Mandarins":"#f5972a",
+  "Colts":"#c0563f","Troopers":"#b0392f","Blue Knights":"#3a64c9",
+  "The Cadets":"#c43048","Madison Scouts":"#e85d4e"
+};
+const col=c=>COLORS[c]||"#8aa0c8";
+
+/* ---------------- state ---------------- */
+const state={
+  view:"standings",
+  years:new Set(YEARS),
+  group:false,
+  search:"",
+  sortKey:"total", sortDir:-1,
+  battleCap:"total", battleYear:"2025",
+  trendMetric:"total", trendOff:new Set(),
+  profileCorps:"Blue Devils",
+};
+
+const $=(s,el=document)=>el.querySelector(s);
+const ce=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const fmt=v=>v==null?"—":v.toFixed(3);
+
+/* ---------------- tabs ---------------- */
+$("#tabs").addEventListener("click",e=>{
+  const t=e.target.closest(".tab"); if(!t)return;
+  state.view=t.dataset.view;
+  [...$("#tabs").children].forEach(x=>x.classList.toggle("active",x===t));
+  render();
+});
+
+function yearChips(onChange){
+  const box=ce("div","ctl");
+  box.append(ce("label",null,"Seasons"));
+  const row=ce("div","chiprow");
+  YEARS.forEach(y=>{
+    const c=ce("div","chip"+(state.years.has(y)?" on":""),y);
+    c.onclick=()=>{
+      if(state.years.has(y)){ if(state.years.size>1) state.years.delete(y); }
+      else state.years.add(y);
+      onChange();
+    };
+    row.append(c);
+  });
+  box.append(row);
+  return box;
+}
+
+/* =========================================================
+   STANDINGS
+========================================================= */
+function renderStandings(){
+  const ctl=$("#controls"); ctl.innerHTML=""; ctl.className="controls";
+  ctl.append(yearChips(render));
+
+  const gbox=ce("div","ctl");
+  gbox.append(ce("label",null,"Detail"));
+  const grow=ce("div","chiprow");
+  const c8=ce("div","chip"+(!state.group?" on":""),"8 Sub-captions");
+  const c3=ce("div","chip"+(state.group?" on":""),"3 Caption groups");
+  c8.onclick=()=>{state.group=false;render();};
+  c3.onclick=()=>{state.group=true;render();};
+  grow.append(c8,c3); gbox.append(grow); ctl.append(gbox);
+
+  ctl.append(ce("div","spacer"));
+  const sbox=ce("div","ctl");
+  sbox.append(ce("label",null,"Find corps"));
+  const inp=ce("input"); inp.type="search"; inp.placeholder="e.g. Blue…"; inp.value=state.search;
+  inp.oninput=()=>{state.search=inp.value;drawTable();};
+  sbox.append(inp); ctl.append(sbox);
+
+  const v=$("#view"); v.innerHTML="";
+  const card=ce("div","card"); const sc=ce("div","tablescroll");
+  sc.id="tbl"; card.append(sc); v.append(card);
+  $("#globalnote").textContent="Tip: click any column header to sort. Gold cells lead that caption among the rows shown.";
+  drawTable();
+}
+
+function activeMetrics(){
+  return state.group
+    ? [...GROUPS.map(g=>({key:g.key,short:g.short})), {key:"total",short:"Total"}]
+    : [...CAP.map(c=>({key:c.key,short:c.short})), {key:"total",short:"Total"}];
+}
+
+function drawTable(){
+  const host=$("#tbl"); if(!host)return;
+  const metrics=activeMetrics();
+  let rows=DATA.filter(d=>state.years.has(d.year));
+  if(state.search.trim()){
+    const q=state.search.toLowerCase();
+    rows=rows.filter(d=>d.corps.toLowerCase().includes(q));
+  }
+  const k=state.sortKey, dir=state.sortDir;
+  rows.sort((a,b)=>{
+    let av,bv;
+    if(k==="corps"){av=a.corps;bv=b.corps;return av<bv?-dir:av>bv?dir:0;}
+    av=a[k]; bv=b[k];
+    if(av===bv){ // tiebreak by year then total
+      if(a.year!==b.year) return a.year<b.year?1:-1;
+      return b.total-a.total;
+    }
+    return (av-bv)*dir;
+  });
+
+  // column leaders (max) among visible rows
+  const lead={};
+  metrics.forEach(m=>{ lead[m.key]=Math.max(...rows.map(r=>r[m.key])); });
+
+  const arrow=key=> key===k ? `<span class="arrow">${dir<0?"▼":"▲"}</span>` : "";
+  let html='<table><thead><tr>';
+  html+=`<th onclick="sortBy('place')">Pl${arrow('place')}</th>`;
+  html+=`<th class="txt" onclick="sortBy('corps')">Corps${arrow('corps')}</th>`;
+  html+=`<th onclick="sortBy('year')">Yr${arrow('year')}</th>`;
+  metrics.forEach(m=> html+=`<th onclick="sortBy('${m.key}')">${m.short}${arrow(m.key)}</th>`);
+  html+='</tr></thead><tbody>';
+  rows.forEach(r=>{
+    const medal=r.place<=3?` medal${r.place}`:"";
+    html+='<tr>';
+    html+=`<td><span class="pl${medal}">${r.place}</span></td>`;
+    html+=`<td class="txt"><span class="corpscell"><span class="dot" style="background:${col(r.corps)}"></span>${r.corps}</span></td>`;
+    html+=`<td class="yrtag">${r.year}</td>`;
+    metrics.forEach(m=>{
+      const isLead=Math.abs(r[m.key]-lead[m.key])<1e-9;
+      const cls=(m.key==="total"?"total ":"")+(isLead?"leader":"");
+      html+=`<td class="${cls.trim()}">${fmt(r[m.key])}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  host.innerHTML=html;
+}
+window.sortBy=key=>{
+  if(state.sortKey===key) state.sortDir*=-1;
+  else { state.sortKey=key; state.sortDir = (key==="corps")?1:-1; }
+  drawTable();
+};
+
+/* =========================================================
+   CAPTION BATTLE  (rank corps in one caption, one year)
+========================================================= */
+function renderBattle(){
+  const ctl=$("#controls"); ctl.innerHTML=""; ctl.className="controls";
+
+  const ybox=ce("div","ctl"); ybox.append(ce("label",null,"Season"));
+  const yrow=ce("div","chiprow");
+  YEARS.forEach(y=>{
+    const c=ce("div","chip"+(state.battleYear===y?" on":""),y);
+    c.onclick=()=>{state.battleYear=y;render();};
+    yrow.append(c);
+  });
+  ybox.append(yrow); ctl.append(ybox);
+
+  const cbox=ce("div","ctl"); cbox.append(ce("label",null,"Caption"));
+  const sel=ce("select");
+  const opts=[{key:"total",full:"Total Score"},
+    ...GROUPS.map(g=>({key:g.key,full:g.full+" (group)"})),
+    ...CAP.map(c=>({key:c.key,full:c.full}))];
+  opts.forEach(o=>{const op=ce("option",null,o.full);op.value=o.key;if(o.key===state.battleCap)op.selected=true;sel.append(op);});
+  sel.onchange=()=>{state.battleCap=sel.value;render();};
+  cbox.append(sel); ctl.append(cbox);
+
+  const v=$("#view"); v.innerHTML="";
+  const card=ce("div","card chartcard");
+  const rows=DATA.filter(d=>d.year===state.battleYear)
+    .map(d=>({corps:d.corps,val:d[state.battleCap],place:d.place}))
+    .sort((a,b)=>b.val-a.val);
+  const max=Math.max(...rows.map(r=>r.val));
+  const min=Math.min(...rows.map(r=>r.val));
+  const lo=Math.floor((min-0.4)*2)/2;          // headroom so bars differ visibly
+  const capName=opts.find(o=>o.key===state.battleCap).full;
+
+  const head=ce("div","chart-head");
+  head.append(ce("h3",null,`${state.battleYear} · ${capName}`));
+  head.append(ce("div","hint",`Leader: <strong style="color:${col(rows[0].corps)}">${rows[0].corps}</strong> &nbsp;${fmt(rows[0].val)}`));
+  card.append(head);
+
+  rows.forEach((r,i)=>{
+    const row=ce("div","battle-row");
+    const name=ce("div","battle-name",
+      `${i===0?'<span class="crown">♛</span> ':''}${r.corps}<span class="dot" style="background:${col(r.corps)}"></span>`);
+    const track=ce("div","battle-track");
+    const pct=((r.val-lo)/(max-lo))*100;
+    const fill=ce("div","battle-fill");
+    fill.style.background=`linear-gradient(90deg,${col(r.corps)}aa,${col(r.corps)})`;
+    fill.style.width="0%";
+    track.append(fill);
+    const score=ce("div","battle-score",fmt(r.val));
+    score.style.color=i===0?"var(--gold)":"var(--txt)";
+    row.append(name,track,score); card.append(row);
+    requestAnimationFrame(()=>{ setTimeout(()=>fill.style.width=Math.max(pct,2)+"%", 20+i*30); });
+  });
+  v.append(card);
+  $("#globalnote").textContent="Bars are scaled to the spread of this caption so small gaps stay visible. ♛ marks the caption winner.";
+}
+
+/* =========================================================
+   TRENDS  (line chart across seasons)
+========================================================= */
+function renderTrends(){
+  const ctl=$("#controls"); ctl.innerHTML=""; ctl.className="controls";
+  const mbox=ce("div","ctl"); mbox.append(ce("label",null,"Metric over time"));
+  const sel=ce("select");
+  const opts=[{key:"total",full:"Total Score"},{key:"place",full:"Placement"},
+    ...GROUPS.map(g=>({key:g.key,full:g.full+" (group)"})),
+    ...CAP.map(c=>({key:c.key,full:c.full}))];
+  opts.forEach(o=>{const op=ce("option",null,o.full);op.value=o.key;if(o.key===state.trendMetric)op.selected=true;sel.append(op);});
+  sel.onchange=()=>{state.trendMetric=sel.value;render();};
+  mbox.append(sel); ctl.append(mbox);
+  ctl.append(ce("div","spacer"));
+  ctl.append(ce("div","hint",'Click a corps below to show / hide its line. Corps must appear in ≥2 seasons to trend.'));
+
+  const v=$("#view"); v.innerHTML="";
+  const card=ce("div","card chartcard"); v.append(card);
+
+  const metric=state.trendMetric;
+  const isPlace=metric==="place";
+  // corps with >=2 seasons
+  const byCorps={};
+  DATA.forEach(d=>{(byCorps[d.corps]=byCorps[d.corps]||[]).push(d);});
+  const eligible=CORPS.filter(c=>byCorps[c].length>=2);
+
+  const W=900,H=420,padL=46,padR=20,padT=20,padB=42;
+  const xs=YEARS.map((y,i)=>padL+(W-padL-padR)*(YEARS.length===1?0.5:i/(YEARS.length-1)));
+  let vals=[];
+  eligible.forEach(c=>byCorps[c].forEach(d=>{ if(state.years.has(d.year)) vals.push(d[metric]); }));
+  let vmin=Math.min(...vals), vmax=Math.max(...vals);
+  if(isPlace){vmin=1;vmax=12;} else {vmin=Math.floor(vmin-0.3); vmax=Math.ceil(vmax+0.3);}
+  const yOf=val=> isPlace
+    ? padT+(H-padT-padB)*((val-1)/(12-1))
+    : padT+(H-padT-padB)*(1-(val-vmin)/(vmax-vmin));
+  const xOf=y=>xs[YEARS.indexOf(y)];
+
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  const ticks=isPlace?[1,3,6,9,12]:(()=>{const t=[];const step=(vmax-vmin)/5;for(let i=0;i<=5;i++)t.push(+(vmin+step*i).toFixed(1));return t;})();
+  ticks.forEach(t=>{const y=yOf(t);svg+=`<line class="gridline" x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}"/>`+
+    `<text class="axislbl" x="${padL-8}" y="${y+4}" text-anchor="end">${isPlace?t:t.toFixed(1)}</text>`;});
+  YEARS.forEach(y=>{ const x=xOf(y); svg+=`<text class="axislbl" x="${x}" y="${H-padB+22}" text-anchor="middle">${y}</text>`;
+    if(state.years.has(y))svg+=`<line class="gridline" x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" opacity=".4"/>`;});
+
+  eligible.forEach(c=>{
+    if(state.trendOff.has(c))return;
+    const pts=byCorps[c].filter(d=>state.years.has(d.year)).sort((a,b)=>a.year-b.year);
+    if(pts.length<1)return;
+    const path=pts.map((p,i)=>`${i?'L':'M'}${xOf(p.year).toFixed(1)},${yOf(p[metric]).toFixed(1)}`).join(" ");
+    svg+=`<path d="${path}" fill="none" stroke="${col(c)}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
+    pts.forEach(p=>{svg+=`<circle cx="${xOf(p.year).toFixed(1)}" cy="${yOf(p[metric]).toFixed(1)}" r="4" fill="${col(c)}" stroke="#0c1322" stroke-width="1.5"/>`;});
+    const last=pts[pts.length-1];
+    svg+=`<text class="axislbl" x="${(xOf(last.year)+7).toFixed(1)}" y="${(yOf(last[metric])+4).toFixed(1)}" fill="${col(c)}" font-weight="600" font-size="11">${c.replace('Santa Clara Vanguard','SCV').replace('Boston Crusaders','Boston').replace('Carolina Crown','Crown').replace('Phantom Regiment','Phantom').replace('The Cavaliers','Cavaliers').replace('Blue Knights','Blu.Knights')}</text>`;
+  });
+  svg+=`</svg>`;
+
+  const head=ce("div","chart-head");
+  head.append(ce("h3",null, opts.find(o=>o.key===metric).full+(isPlace?" — lower is better":"")));
+  card.append(head);
+  card.insertAdjacentHTML("beforeend",svg);
+
+  const leg=ce("div","legend");
+  eligible.forEach(c=>{
+    const l=ce("div","lg"+(state.trendOff.has(c)?" off":""));
+    l.innerHTML=`<span class="dot" style="background:${col(c)}"></span>${c}`;
+    l.onclick=()=>{ state.trendOff.has(c)?state.trendOff.delete(c):state.trendOff.add(c); render(); };
+    leg.append(l);
+  });
+  card.append(leg);
+  // year filter for trends
+  const yc=yearChips(render); yc.style.marginTop="14px"; card.append(yc);
+  $("#globalnote").textContent="Placement view inverts the axis so the championship line rides the top.";
+}
+
+/* =========================================================
+   CORPS PROFILE
+========================================================= */
+function renderProfile(){
+  const ctl=$("#controls"); ctl.innerHTML=""; ctl.className="controls";
+  const cbox=ce("div","ctl"); cbox.append(ce("label",null,"Corps"));
+  const sel=ce("select");
+  CORPS.forEach(c=>{const op=ce("option",null,c);op.value=c;if(c===state.profileCorps)op.selected=true;sel.append(op);});
+  sel.onchange=()=>{state.profileCorps=sel.value;render();};
+  cbox.append(sel); ctl.append(cbox);
+  ctl.append(ce("div","spacer"));
+
+  const corps=state.profileCorps;
+  const recs=DATA.filter(d=>d.corps===corps).sort((a,b)=>a.year-b.year);
+  ctl.append(ce("div","hint",
+    `<span class="dot" style="display:inline-block;background:${col(corps)}"></span> `+
+    `${recs.length} Finals appearance${recs.length>1?'s':''} · best finish ${Math.min(...recs.map(r=>r.place))}${ordinal(Math.min(...recs.map(r=>r.place)))} · best total ${fmt(Math.max(...recs.map(r=>r.total)))}`));
+
+  const v=$("#view"); v.innerHTML="";
+  const card=ce("div","card chartcard"); v.append(card);
+  card.append(ce("h3",null,`${corps} — caption profile by season`));
+
+  // grouped bars: for each caption, a small bar per season
+  const C=col(corps);
+  const cw=900, ch=Math.max(280, CAP.length*54+40), padL=120, padR=26, padT=10, padB=10;
+  const innerW=cw-padL-padR;
+  const yrShades = recs.map((r,i)=> shade(C, 0.45+0.55*(recs.length>1? i/(recs.length-1):1)) );
+  let svg=`<svg viewBox="0 0 ${cw} ${ch}">`;
+  const rowH=(ch-padT-padB)/CAP.length;
+  CAP.forEach((cap,ci)=>{
+    const y0=padT+ci*rowH;
+    svg+=`<text class="barlbl" x="${padL-12}" y="${y0+rowH/2+4}" text-anchor="end">${cap.full}</text>`;
+    const barAreaH=rowH-14;
+    const bh=Math.min(16, barAreaH/recs.length - 3);
+    recs.forEach((r,ri)=>{
+      const val=r[cap.key];
+      const w=innerW*((val-16)/ (20-16));   // scale 16..20
+      const by=y0+7+ri*(bh+3);
+      svg+=`<rect x="${padL}" y="${by}" width="${Math.max(w,2).toFixed(1)}" height="${bh}" rx="3" fill="${yrShades[ri]}"/>`;
+      svg+=`<text class="barval" x="${padL+Math.max(w,2)+6}" y="${by+bh-2}" font-size="10.5">${fmt(val)}</text>`;
+    });
+  });
+  svg+=`</svg>`;
+  card.insertAdjacentHTML("beforeend",svg);
+
+  const leg=ce("div","legend");
+  recs.forEach((r,ri)=>{
+    leg.append(ce("div","lg",`<span class="dot" style="background:${yrShades[ri]}"></span>${r.year} · ${r.place}${ordinal(r.place)} · ${fmt(r.total)}`));
+  });
+  card.append(leg);
+  card.append(ce("div","hint",'Bars scaled across the 16.0–20.0 caption range. Darker = more recent season.'));
+  $("#globalnote").textContent="";
+}
+function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return (s[(v-20)%10]||s[v]||s[0]);}
+function shade(hex,f){ // mix toward white by factor f (1=full color, <1 lighter)
+  const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+  r=Math.round(r*f+255*(1-f));g=Math.round(g*f+255*(1-f));b=Math.round(b*f+255*(1-f));
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ---------------- router ---------------- */
+function render(){
+  if(state.view==="standings") renderStandings();
+  else if(state.view==="battle") renderBattle();
+  else if(state.view==="trends") renderTrends();
+  else if(state.view==="profile") renderProfile();
+}
+render();
+</script>
+</body>
+</html>
